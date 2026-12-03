@@ -1,4 +1,15 @@
 # Put your custom commands here that should be executed once
 # the system init finished. By default this file does nothing.
 
+# https://github.com/hanwckf/immortalwrt-mt798x/blob/openwrt-21.02/target/linux/mediatek/files-5.4/drivers/net/ethernet/mediatek/mtk_hnat/hnat_debugfs.c#L567-L578
+hnat_path=/sys/kernel/debug/hnat
+# Enable hnat
+echo 1 > "$hnat_path/hook_toggle"
+# Enable hnat ipv6
+echo "8 1" > "$hnat_path/hnat_setting"
+# bind_rate = 30
+echo "11 30" > "$hnat_path/hnat_setting"
+# Enable macvlan support
+echo "12 1" > "$hnat_path/hnat_setting"
+
 exit 0

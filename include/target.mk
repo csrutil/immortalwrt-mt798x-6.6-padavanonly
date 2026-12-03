@@ -63,14 +63,12 @@ DEFAULT_PACKAGES.router:=\
 ##
 DEFAULT_PACKAGES.tweak:=\
 	block-mount \
-	default-settings-chn \
 	kmod-nf-nathelper \
 	kmod-nf-nathelper-extra \
-	luci-light \
-	luci-app-package-manager \
-	luci-compat \
-	luci-lib-base \
-	luci-lib-ipkg
+	luci \
+	lua luci-lib-base \
+	ip-full htop iperf3 stress-ng coremark ethtool tcpdump mtr lsof jq tmux \
+	wireguard-tools kmod-tun kmod-macvlan kmod-veth
 
 ifneq ($(DUMP),)
   all: dumpinfo
@@ -281,7 +279,7 @@ ifeq ($(DUMP),1)
   ifeq ($(ARCH),aarch64)
     CPU_TYPE ?= generic
     CPU_CFLAGS_generic = -mcpu=generic
-    CPU_CFLAGS_cortex-a53 = -mcpu=cortex-a53
+    CPU_CFLAGS_cortex-a53 = -mcpu=cortex-a53+crypto+simd+crc
   endif
   ifeq ($(ARCH),arc)
     CPU_TYPE ?= arc700
