@@ -49,7 +49,7 @@ config DROPBEAR_ECC_FULL
 
 config DROPBEAR_ED25519
 	bool "Ed25519 support"
-	default y if !SMALL_FLASH
+	default y
 	help
 		This enables the following public key algorithm:
 		  ssh-ed25519
@@ -95,6 +95,7 @@ config DROPBEAR_ED25519_SK
 
 config DROPBEAR_ZLIB
 	bool "Enable compression"
+	default y
 	help
 		Enables compression using shared zlib library.
 
