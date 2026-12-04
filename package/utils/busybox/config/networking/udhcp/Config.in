@@ -11,6 +11,13 @@ config BUSYBOX_CONFIG_UDHCPD
 	udhcpd is a DHCP server geared primarily toward embedded systems,
 	while striving to be fully functional and RFC compliant.
 
+config BUSYBOX_CONFIG_FEATURE_UDHCPD_BOOTP
+	bool "Answer to BOOTP requests as well"
+	default BUSYBOX_DEFAULT_FEATURE_UDHCPD_BOOTP
+	depends on BUSYBOX_CONFIG_UDHCPD
+	help
+	Support old BOOTP protocol too.
+
 config BUSYBOX_CONFIG_FEATURE_UDHCPD_BASE_IP_ON_MAC
 	bool "Select IP address based on client MAC"
 	default BUSYBOX_DEFAULT_FEATURE_UDHCPD_BASE_IP_ON_MAC

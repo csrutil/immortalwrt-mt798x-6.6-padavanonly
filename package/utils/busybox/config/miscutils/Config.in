@@ -380,6 +380,11 @@ config BUSYBOX_CONFIG_FLASHCP
 	help
 	The flashcp binary, inspired by mtd-utils as of git head 5eceb74f7.
 	This utility is used to copy images into a MTD device.
+config BUSYBOX_CONFIG_GETFATTR
+	bool "getfattr (12.3 kb)"
+	default BUSYBOX_DEFAULT_GETFATTR
+	help
+	Get extended attributes on files
 config BUSYBOX_CONFIG_HDPARM
 	bool "hdparm (25 kb)"
 	default BUSYBOX_DEFAULT_HDPARM
