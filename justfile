@@ -2,7 +2,7 @@
 default:
     @just --list
 
-mt7981 := "sl_3000-emmc xiaomi_mi-router-wr30u-stock cudy_tr3000-v1"
+mt7981 := "xiaomi_mi-router-wr30u-stock cudy_tr3000-v1"
 mt7986 := "xiaomi_redmi-router-ax6000-stock netcore_n60-pro"
 all_targets := mt7981 + " " + mt7986
 targets := all_targets
@@ -47,13 +47,13 @@ configure device:
 compile device: (configure device)
     FORCE_UNSAFE_CONFIGURE=1 make -j"$(nproc)"
 
-# Compile a space-separated list of targets. An empty list means all five.
+# Compile a space-separated list of targets. An empty list means all supported targets.
 build:
     #!/usr/bin/env bash
     set -euo pipefail
     read -r -a devices <<< {{quote(selected)}}
     for device in "${devices[@]}"; do just compile "$device"; done
 
-# Compile all five devices in sequence because they share .config.
+# Compile all supported devices in sequence because they share .config.
 compile-all:
     just targets='' build
