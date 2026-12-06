@@ -13,7 +13,9 @@ KERNEL_PATCHVER:=6.6
 include $(INCLUDE_DIR)/target.mk
 DEFAULT_PACKAGES += \
 	kmod-leds-gpio kmod-gpio-button-hotplug \
-	kmod-nft-socket kmod-nft-tproxy kmod-nft-nat kmod-nft-queue kmod-inet-diag \
+	kmod-nft-socket kmod-nft-tproxy kmod-nft-nat kmod-nft-queue \
+	kmod-nft-arp kmod-nft-bridge kmod-nft-connlimit kmod-nft-dup-inet kmod-nft-netdev \
+	kmod-inet-diag \
 	kmod-dummy kmod-veth kmod-wireguard kmod-fs-btrfs \
 	automount blkid blockdev fdisk \
 	kmod-nls-cp437 kmod-nls-iso8859-1 kmod-usb2 kmod-usb3 \
