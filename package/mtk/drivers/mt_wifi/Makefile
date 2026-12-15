@@ -17,7 +17,11 @@ endif
 endif
 
 PKG_BUILD_DEPENDS:=warp
-PKG_VERSION:=7.6.6.1-$(PKG_SUFFIX)
+
+PKG_SOURCE:=mt79xx_20250408-705eb4.tar.xz
+PKG_SOURCE_URL:=file://$(TOPDIR)/dl
+PKG_HASH:=b029d7b43c498193092dc6a3c857361c8835ce34bb306561c550ac0539784a78
+PKG_VERSION:=7.6.7.3$(if $(PKG_SUFFIX),-$(PKG_SUFFIX))
 
 PKG_BUILD_PARALLEL:=1
 PKG_BUILD_DIR:=$(KERNEL_BUILD_DIR)/$(PKG_NAME)
@@ -298,16 +302,20 @@ define KernelPackage/mt_wifi/config
 	source "$(SOURCE)/config.in"
 endef
 
-define FIXUP_NEW_MCU_FW_API
-		echo "Fixup new mcu fw API"; \
-		patch -p1 -d $(PKG_BUILD_DIR) < ./files/fix-new-mcu-fw-api.patch
-	@if [ "$$(CONFIG_MTK_CHIP_MT7986)" = "y" ] && [ -n "$$(CONFIG_MTK_MT_WIFI_FIRMWARE_PATH_MT7986)" ]; then \
-		echo "Fixup eeprom reading API"; \
-		patch -p1 -d $(PKG_BUILD_DIR) < ./files/eeprom-flash-api.patch; \
-	fi
+# The vendor archive has no enclosing directory. Do not overlay legacy src/.
+define Build/Prepare
+	$(PKG_UNPACK)
+	$(Build/Patch)
 endef
 
-Hooks/Prepare/Post := FIXUP_NEW_MCU_FW_API
+ifeq ($(CONFIG_MTK_CHIP_MT7986),y)
+ifneq ($(call qstrip,$(CONFIG_MTK_MT_WIFI_FIRMWARE_PATH_MT7986)),)
+define FIXUP_EEPROM
+	patch -p1 -d $(PKG_BUILD_DIR) < ./files/eeprom-flash-api.patch
+endef
+Hooks/Prepare/Post += FIXUP_EEPROM
+endif
+endif
 
 define Build/Compile
 	+$(MAKE) $(PKG_JOBS) -C "$(LINUX_DIR)" \

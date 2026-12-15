@@ -1,6 +1,6 @@
---- a/mt_wifi/embedded/common/cmm_info.c	2023-08-25 01:02:11.348135475 +0800
-+++ b/mt_wifi/embedded/common/cmm_info.c	2023-08-25 01:05:43.760179658 +0800
-@@ -6980,21 +6980,104 @@ USHORT RTMPGetLastTxRate(PRTMP_ADAPTER p
+--- a/mt_wifi/embedded/common/cmm_info.c
++++ b/mt_wifi/embedded/common/cmm_info.c
+@@ -7157,21 +7157,104 @@ USHORT RTMPGetLastTxRate(PRTMP_ADAPTER p
  		lastTxRate.field.MCS = getLegacyOFDMMCSIndex(rTxStatResult.rEntryTxRate.MCS) & 0x0000003F;
  	else
  		lastTxRate.field.MCS = rTxStatResult.rEntryTxRate.MCS;
@@ -108,7 +108,7 @@
  
  #ifdef RACTRL_FW_OFFLOAD_SUPPORT
  	MtCmdPhyGetRxRate(pAd, CMD_PHY_STATE_CONTENTION_RX_PHYRATE, ucBand, pEntry->wcid, &rRxStatResult);
-@@ -7022,11 +7105,11 @@ VOID RTMPIoctlGetMacTableStaInfo(
+@@ -7199,11 +7282,11 @@ VOID RTMPIoctlGetMacTableStaInfo(
  {
  	INT i;
  	BOOLEAN need_send = FALSE;
@@ -123,7 +123,7 @@
  	CHAR rssi[4] = {-127, -127, -127, -127};
  
  	if (pMacTab == NULL) {
-@@ -7034,7 +7117,7 @@ VOID RTMPIoctlGetMacTableStaInfo(
+@@ -7211,7 +7294,7 @@ VOID RTMPIoctlGetMacTableStaInfo(
  		return;
  	}
  
@@ -132,11 +132,8 @@
  
  	for (i = 0; VALID_UCAST_ENTRY_WCID(pAd, i); i++) {
  		pEntry = &(pAd->MacTab.Content[i]);
-@@ -7060,10 +7143,11 @@ VOID RTMPIoctlGetMacTableStaInfo(
- 			pDst->AvgRssi0 = rssi[0];
- 			pDst->AvgRssi1 = rssi[1];
- 			pDst->AvgRssi2 = rssi[2];
-+			pDst->AvgRssi3 = rssi[3];
+@@ -7240,8 +7323,8 @@ VOID RTMPIoctlGetMacTableStaInfo(
+ 			pDst->AvgRssi3 = rssi[3];
  			/* the connected time per entry*/
  			pDst->ConnectedTime = pEntry->StaConnectTime;
 -			pDst->TxRate.word = RTMPGetLastTxRate(pAd, pEntry);
@@ -146,7 +143,7 @@
  			pMacTab->Num += 1;
  			/* Add to avoid Array cross board */
  			if (pMacTab->Num >= MAX_LEN_OF_MAC_TABLE)
-@@ -7072,7 +7156,7 @@ VOID RTMPIoctlGetMacTableStaInfo(
+@@ -7250,7 +7333,7 @@ VOID RTMPIoctlGetMacTableStaInfo(
  		}
  	}
  

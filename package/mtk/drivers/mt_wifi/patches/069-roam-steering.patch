@@ -1,0 +1,69 @@
+--- a/mt_wifi/embedded/include/rtmp.h
++++ b/mt_wifi/embedded/include/rtmp.h
+@@ -2995,6 +2995,7 @@
+ 	/* YF@20120417: Avoid connecting to AP in Poor Env, value 0 fOr disable. */
+ 	CHAR AssocReqRssiThreshold;
+ 	CHAR RssiLowForStaKickOut;
++	CHAR SteeringThreshold;
+ 
+ #ifdef CUSTOMER_VENDOR_IE_SUPPORT
+ 	/*For AP vendor ie*/
+--- a/mt_wifi/embedded/ap/ap_cfg.c
++++ b/mt_wifi/embedded/ap/ap_cfg.c
+@@ -425,6 +425,17 @@
+ 
+ INT Set_AP_ASSOC_REQ_RSSI_THRESHOLD(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
+ 
++static INT Set_AP_SteeringThreshold_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg)
++{
++	POS_COOKIE obj = (POS_COOKIE)pAd->OS_Cookie;
++	long rssi = os_str_tol(arg, 0, 10);
++
++	if (!VALID_MBSS(pAd, obj->ioctl_if) || rssi < -100 || rssi > 0)
++		return FALSE;
++	pAd->ApCfg.MBSSID[obj->ioctl_if].SteeringThreshold = rssi;
++	return TRUE;
++}
++
+ INT	Set_AP_KickStaRssiLow_Proc(RTMP_ADAPTER *pAd, RTMP_STRING *arg);
+ 
+ #ifdef ZERO_LOSS_CSA_SUPPORT
+@@ -1264,6 +1275,7 @@
+ #endif /* SPECIFIC_TX_POWER_SUPPORT */
+ 	{"AssocReqRssiThres",           Set_AP_ASSOC_REQ_RSSI_THRESHOLD},
+ 	{"KickStaRssiLow",				Set_AP_KickStaRssiLow_Proc},
++	{"Steeringthresold",			Set_AP_SteeringThreshold_Proc},
+ #ifdef ZERO_LOSS_CSA_SUPPORT
+ 	{"KickOffSta",					Set_KickOffSta_Proc},
+ 	{"KickOffTime",					Set_KickOffTime_Proc},
+--- a/mt_wifi/embedded/ap/ap.c
++++ b/mt_wifi/embedded/ap/ap.c
+@@ -4025,6 +4025,15 @@
+ 
+ 		avgRssi = RTMPAvgRssi(pAd, &pEntry->RssiSample);
+ 
++		if (pEntry->RssiSample.Rssi_Updated && pMbss->SteeringThreshold &&
++		    avgRssi < pMbss->SteeringThreshold) {
++			char mac[18];
++			char *argv[] = { "/sbin/steeringsta", WMODE_CAP_2G(pEntry->wdev->PhyMode) ? "ra0" : "rax0", mac, NULL };
++
++			snprintf(mac, sizeof(mac), "%pM", pEntry->Addr);
++			call_usermodehelper(argv[0], argv, NULL, UMH_WAIT_EXEC);
++		}
++
+ 		if ( pEntry->RssiSample.Rssi_Updated && pMbss->RssiLowForStaKickOut &&
+ 			(avgRssi < pMbss->RssiLowForStaKickOut)) {
+ 			bDisconnectSta = TRUE;
+--- a/mt_wifi/embedded/wapp/wapp.c
++++ b/mt_wifi/embedded/wapp/wapp.c
+@@ -551,6 +551,10 @@
+ 		}
+ 	}
+ 	cli_info->uplink_rssi = RTMPAvgRssi(pAd, &mac_entry->RssiSample);
++	/* Retain the local BTM steering weights. */
++	cli_info->uplink += 400;
++	cli_info->downlink += 400;
++	cli_info->uplink_rssi += WMODE_CAP_5G(mac_entry->wdev->PhyMode) ? 5 : 30;
+ #ifdef CONFIG_DOT11V_WNM
+ 	cli_info->cli_caps.btm_capable = mac_entry->bBSSMantSTASupport == TRUE ? 1 : 0;
+ #endif
