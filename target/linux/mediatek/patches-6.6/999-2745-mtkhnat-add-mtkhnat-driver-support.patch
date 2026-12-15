@@ -117,7 +117,7 @@
  
  		if (eth->hwlro && mtk_hwlro_stats_ebl &&
  		    IS_HW_LRO_RING(ring->ring_no)) {
-@@ -4222,8 +4250,10 @@ static int mtk_open(struct net_device *d
+@@ -4234,8 +4262,10 @@ static int mtk_open(struct net_device *d
  			return err;
  		}
  
@@ -128,7 +128,7 @@
  
  		for (i = 0; i < MTK_MAX_DEVS; i++) {
  			if (!eth->netdev[i])
-@@ -4393,8 +4423,10 @@ static int mtk_stop(struct net_device *d
+@@ -4405,8 +4435,10 @@ static int mtk_stop(struct net_device *d
  
  	mtk_dma_free(eth);
  
@@ -139,7 +139,7 @@
  
  	return 0;
  }
-@@ -6695,6 +6727,7 @@ static int mtk_probe(struct platform_dev
+@@ -6707,6 +6739,7 @@ static int mtk_probe(struct platform_dev
  			goto err_free_dev;
  	}
  
@@ -147,7 +147,7 @@
  	if (eth->soc->offload_version) {
  		u8 ppe_num = eth->soc->ppe_num;
  
-@@ -6715,6 +6748,7 @@ static int mtk_probe(struct platform_dev
+@@ -6727,6 +6760,7 @@ static int mtk_probe(struct platform_dev
  				goto err_deinit_ppe;
  		}
  	}

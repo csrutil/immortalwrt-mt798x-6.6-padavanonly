@@ -38,7 +38,7 @@ the frames.  Set lldp_filter=0 to keep the plain upstream accounting.
 
 --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
 +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
-@@ -82,6 +82,37 @@
+@@ -82,6 +82,37 @@ static struct packet_type mtk_lbd_packet
  	.type = htons(MTK_LBD_ETH_P),
  	.func = mtk_lbd_rcv,
  };
@@ -76,7 +76,7 @@ the frames.  Set lldp_filter=0 to keep the plain upstream accounting.
  DECLARE_COMPLETION(wait_ser_done);
  #define MTK_ETHTOOL_STAT(x) { #x, \
  			      offsetof(struct mtk_hw_stats, x) / sizeof(u64) }
-@@ -6900,6 +6931,11 @@
+@@ -6900,6 +6931,11 @@ static int mtk_probe(struct platform_dev
  		mtk_lbd_registered = true;
  	}
  
@@ -88,7 +88,7 @@ the frames.  Set lldp_filter=0 to keep the plain upstream accounting.
  	return 0;
  
  err_unreg_netdev:
-@@ -6988,6 +7024,11 @@
+@@ -6988,6 +7024,11 @@ static int mtk_remove(struct platform_de
  		mtk_lbd_registered = false;
  	}
  

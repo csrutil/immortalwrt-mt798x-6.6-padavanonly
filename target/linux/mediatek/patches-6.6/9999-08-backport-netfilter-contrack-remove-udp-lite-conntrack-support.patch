@@ -317,7 +317,7 @@ Subject: [PATCH] backport: netfilter: conntrack: remove UDP-Lite conntrack suppo
  	case IPPROTO_DCCP:
 --- a/net/netfilter/nft_ct.c
 +++ b/net/netfilter/nft_ct.c
-@@ -1230,7 +1230,6 @@ static int nft_ct_expect_obj_init(const
+@@ -1303,7 +1303,6 @@ static int nft_ct_expect_obj_init(const
  	switch (priv->l4proto) {
  	case IPPROTO_TCP:
  	case IPPROTO_UDP:

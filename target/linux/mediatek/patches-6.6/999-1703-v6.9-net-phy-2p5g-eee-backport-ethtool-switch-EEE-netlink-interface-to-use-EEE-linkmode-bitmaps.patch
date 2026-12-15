@@ -1,6 +1,6 @@
 --- a/drivers/net/dsa/b53/b53_common.c
 +++ b/drivers/net/dsa/b53/b53_common.c
-@@ -1290,7 +1290,7 @@ static void b53_adjust_link(struct dsa_s
+@@ -1350,7 +1350,7 @@ static void b53_adjust_link(struct dsa_s
  			    struct phy_device *phydev)
  {
  	struct b53_device *dev = ds->priv;
@@ -9,7 +9,7 @@
  	u8 rgmii_ctrl = 0, reg = 0, off;
  	bool tx_pause = false;
  	bool rx_pause = false;
-@@ -2284,10 +2284,10 @@ int b53_eee_init(struct dsa_switch *ds,
+@@ -2379,10 +2379,10 @@ int b53_eee_init(struct dsa_switch *ds,
  }
  EXPORT_SYMBOL(b53_eee_init);
  
@@ -22,7 +22,7 @@
  	u16 reg;
  
  	if (is5325(dev) || is5365(dev) || is63xx(dev))
-@@ -2301,10 +2301,10 @@ int b53_get_mac_eee(struct dsa_switch *d
+@@ -2396,10 +2396,10 @@ int b53_get_mac_eee(struct dsa_switch *d
  }
  EXPORT_SYMBOL(b53_get_mac_eee);
  
@@ -46,7 +46,7 @@
  };
  
  struct b53_vlan {
-@@ -397,7 +397,7 @@ void b53_disable_port(struct dsa_switch
+@@ -398,7 +398,7 @@ void b53_disable_port(struct dsa_switch
  void b53_brcm_hdr_setup(struct dsa_switch *ds, int port);
  void b53_eee_enable_set(struct dsa_switch *ds, int port, bool enable);
  int b53_eee_init(struct dsa_switch *ds, int port, struct phy_device *phy);
@@ -286,7 +286,7 @@
  		DP(BNX2X_MSG_ETHTOOL,
 --- a/drivers/net/ethernet/broadcom/bnxt/bnxt.c
 +++ b/drivers/net/ethernet/broadcom/bnxt/bnxt.c
-@@ -9692,10 +9692,10 @@ static int bnxt_hwrm_phy_qcaps(struct bn
+@@ -9697,10 +9697,10 @@ static int bnxt_hwrm_phy_qcaps(struct bn
  
  	bp->phy_flags = resp->flags | (le16_to_cpu(resp->flags2) << 8);
  	if (resp->flags & PORT_PHY_QCAPS_RESP_FLAGS_EEE_SUPPORTED) {
@@ -299,7 +299,7 @@
  		bp->lpi_tmr_lo = le32_to_cpu(resp->tx_lpi_timer_low) &
  				 PORT_PHY_QCAPS_RESP_TX_LPI_TIMER_LOW_MASK;
  		bp->lpi_tmr_hi = le32_to_cpu(resp->valid_tx_lpi_timer_high) &
-@@ -9798,7 +9798,7 @@ int bnxt_update_link(struct bnxt *bp, bo
+@@ -9803,7 +9803,7 @@ int bnxt_update_link(struct bnxt *bp, bo
  	link_info->module_status = resp->module_status;
  
  	if (bp->phy_flags & BNXT_PHY_FL_EEE_CAP) {
@@ -308,7 +308,7 @@
  		u16 fw_speeds;
  
  		eee->eee_active = 0;
-@@ -9807,7 +9807,7 @@ int bnxt_update_link(struct bnxt *bp, bo
+@@ -9812,7 +9812,7 @@ int bnxt_update_link(struct bnxt *bp, bo
  			eee->eee_active = 1;
  			fw_speeds = le16_to_cpu(
  				resp->link_partner_adv_eee_link_speed_mask);
@@ -317,7 +317,7 @@
  				_bnxt_fw_to_ethtool_adv_spds(fw_speeds, 0);
  		}
  
-@@ -9818,7 +9818,7 @@ int bnxt_update_link(struct bnxt *bp, bo
+@@ -9823,7 +9823,7 @@ int bnxt_update_link(struct bnxt *bp, bo
  				eee->eee_enabled = 1;
  
  			fw_speeds = le16_to_cpu(resp->adv_eee_link_speed_mask);
@@ -326,7 +326,7 @@
  				_bnxt_fw_to_ethtool_adv_spds(fw_speeds, 0);
  
  			if (resp->eee_config_phy_addr &
-@@ -9992,7 +9992,7 @@ int bnxt_hwrm_set_pause(struct bnxt *bp)
+@@ -9997,7 +9997,7 @@ int bnxt_hwrm_set_pause(struct bnxt *bp)
  static void bnxt_hwrm_set_eee(struct bnxt *bp,
  			      struct hwrm_port_phy_cfg_input *req)
  {
@@ -335,7 +335,7 @@
  
  	if (eee->eee_enabled) {
  		u16 eee_speeds;
-@@ -10004,7 +10004,7 @@ static void bnxt_hwrm_set_eee(struct bnx
+@@ -10009,7 +10009,7 @@ static void bnxt_hwrm_set_eee(struct bnx
  			flags |= PORT_PHY_CFG_REQ_FLAGS_EEE_TX_LPI_DISABLE;
  
  		req->flags |= cpu_to_le32(flags);
@@ -344,7 +344,7 @@
  		req->eee_link_speed_mask = cpu_to_le16(eee_speeds);
  		req->tx_lpi_timer = cpu_to_le32(eee->tx_lpi_timer);
  	} else {
-@@ -10432,7 +10432,7 @@ static void bnxt_hwmon_open(struct bnxt
+@@ -10437,7 +10437,7 @@ static void bnxt_hwmon_open(struct bnxt
  
  static bool bnxt_eee_config_ok(struct bnxt *bp)
  {
@@ -353,7 +353,7 @@
  	struct bnxt_link_info *link_info = &bp->link_info;
  
  	if (!(bp->phy_flags & BNXT_PHY_FL_EEE_CAP))
-@@ -10446,8 +10446,8 @@ static bool bnxt_eee_config_ok(struct bn
+@@ -10451,8 +10451,8 @@ static bool bnxt_eee_config_ok(struct bn
  			eee->eee_enabled = 0;
  			return false;
  		}
@@ -477,7 +477,7 @@
  static inline bool bcmgenet_has_40bits(struct bcmgenet_priv *priv)
 --- a/drivers/net/ethernet/broadcom/tg3.c
 +++ b/drivers/net/ethernet/broadcom/tg3.c
-@@ -2339,10 +2339,10 @@ static void tg3_phy_apply_otp(struct tg3
+@@ -2340,10 +2340,10 @@ static void tg3_phy_apply_otp(struct tg3
  	tg3_phy_toggle_auxctl_smdsp(tp, false);
  }
  
@@ -490,7 +490,7 @@
  
  	if (!(tp->phy_flags & TG3_PHYFLG_EEE_CAP))
  		return;
-@@ -2363,13 +2363,13 @@ static void tg3_eee_pull_config(struct t
+@@ -2364,13 +2364,13 @@ static void tg3_eee_pull_config(struct t
  	/* Pull lp advertised settings */
  	if (tg3_phy_cl45_read(tp, MDIO_MMD_AN, MDIO_AN_EEE_LPABLE, &val))
  		return;
@@ -506,7 +506,7 @@
  
  	/* Pull tx_lpi_enabled */
  	val = tr32(TG3_CPMU_EEE_MODE);
-@@ -4365,9 +4365,9 @@ static int tg3_phy_autoneg_cfg(struct tg
+@@ -4370,9 +4370,9 @@ static int tg3_phy_autoneg_cfg(struct tg
  
  		if (!tp->eee.eee_enabled) {
  			val = 0;
@@ -518,7 +518,7 @@
  					     (ADVERTISED_100baseT_Full |
  					      ADVERTISED_1000baseT_Full);
  		}
-@@ -4619,7 +4619,7 @@ static int tg3_init_5401phy_dsp(struct t
+@@ -4624,7 +4624,7 @@ static int tg3_init_5401phy_dsp(struct t
  
  static bool tg3_phy_eee_config_ok(struct tg3 *tp)
  {
@@ -527,7 +527,7 @@
  
  	if (!(tp->phy_flags & TG3_PHYFLG_EEE_CAP))
  		return true;
-@@ -4627,13 +4627,13 @@ static bool tg3_phy_eee_config_ok(struct
+@@ -4632,13 +4632,13 @@ static bool tg3_phy_eee_config_ok(struct
  	tg3_eee_pull_config(tp, &eee);
  
  	if (tp->eee.eee_enabled) {
@@ -543,7 +543,7 @@
  			return false;
  	}
  
-@@ -14098,7 +14098,7 @@ static int tg3_set_coalesce(struct net_d
+@@ -14110,7 +14110,7 @@ static int tg3_set_coalesce(struct net_d
  	return 0;
  }
  
@@ -552,7 +552,7 @@
  {
  	struct tg3 *tp = netdev_priv(dev);
  
-@@ -14107,7 +14107,7 @@ static int tg3_set_eee(struct net_device
+@@ -14119,7 +14119,7 @@ static int tg3_set_eee(struct net_device
  		return -EOPNOTSUPP;
  	}
  
@@ -561,7 +561,7 @@
  		netdev_warn(tp->dev,
  			    "Direct manipulation of EEE advertisement is not supported\n");
  		return -EINVAL;
-@@ -14135,7 +14135,7 @@ static int tg3_set_eee(struct net_device
+@@ -14147,7 +14147,7 @@ static int tg3_set_eee(struct net_device
  	return 0;
  }
  
@@ -570,7 +570,7 @@
  {
  	struct tg3 *tp = netdev_priv(dev);
  
-@@ -15573,10 +15573,10 @@ static int tg3_phy_probe(struct tg3 *tp)
+@@ -15585,10 +15585,10 @@ static int tg3_phy_probe(struct tg3 *tp)
  	      tg3_chip_rev_id(tp) != CHIPREV_ID_57765_A0))) {
  		tp->phy_flags |= TG3_PHYFLG_EEE_CAP;
  
@@ -688,7 +688,7 @@
  	if (!(fep->quirks & FEC_QUIRK_HAS_EEE))
 --- a/drivers/net/ethernet/freescale/gianfar.c
 +++ b/drivers/net/ethernet/freescale/gianfar.c
-@@ -1655,7 +1655,7 @@ static int init_phy(struct net_device *d
+@@ -1656,7 +1656,7 @@ static int init_phy(struct net_device *d
  	struct gfar_private *priv = netdev_priv(dev);
  	phy_interface_t interface = priv->interface;
  	struct phy_device *phydev;
@@ -697,7 +697,7 @@
  
  	linkmode_set_bit_array(phy_10_100_features_array,
  			       ARRAY_SIZE(phy_10_100_features_array),
-@@ -1687,7 +1687,7 @@ static int init_phy(struct net_device *d
+@@ -1688,7 +1688,7 @@ static int init_phy(struct net_device *d
  	phy_support_asym_pause(phydev);
  
  	/* disable EEE autoneg, EEE not supported by eTSEC */
@@ -1347,7 +1347,7 @@
  		return -EOPNOTSUPP;
 --- a/drivers/net/phy/marvell.c
 +++ b/drivers/net/phy/marvell.c
-@@ -1503,7 +1503,7 @@ static int m88e1540_get_fld(struct phy_d
+@@ -1553,7 +1553,7 @@ static int m88e1540_get_fld(struct phy_d
  
  static int m88e1540_set_fld(struct phy_device *phydev, const u8 *msecs)
  {
@@ -1358,7 +1358,7 @@
  	if (*msecs == ETHTOOL_PHY_FAST_LINK_DOWN_OFF)
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -1443,17 +1443,17 @@ EXPORT_SYMBOL(genphy_c45_eee_is_active);
+@@ -1479,17 +1479,17 @@ EXPORT_SYMBOL(genphy_c45_eee_is_active);
  /**
   * genphy_c45_ethtool_get_eee - get EEE supported and status
   * @phydev: target phy_device struct
@@ -1379,7 +1379,7 @@
  	int ret;
  
  	ret = genphy_c45_eee_is_active(phydev, adv, lp, &is_enabled);
-@@ -1462,17 +1462,9 @@ int genphy_c45_ethtool_get_eee(struct ph
+@@ -1498,17 +1498,9 @@ int genphy_c45_ethtool_get_eee(struct ph
  
  	data->eee_enabled = is_enabled;
  	data->eee_active = ret;
@@ -1400,7 +1400,7 @@
  
  	return 0;
  }
-@@ -1481,7 +1473,7 @@ EXPORT_SYMBOL(genphy_c45_ethtool_get_eee
+@@ -1517,7 +1509,7 @@ EXPORT_SYMBOL(genphy_c45_ethtool_get_eee
  /**
   * genphy_c45_ethtool_set_eee - set EEE supported and status
   * @phydev: target phy_device struct
@@ -1409,7 +1409,7 @@
   *
   * Description: sets the Supported/Advertisement/LP Advertisement
   * capabilities. If eee_enabled is false, no links modes are
-@@ -1490,29 +1482,27 @@ EXPORT_SYMBOL(genphy_c45_ethtool_get_eee
+@@ -1526,29 +1518,27 @@ EXPORT_SYMBOL(genphy_c45_ethtool_get_eee
   * non-destructive way.
   */
  int genphy_c45_ethtool_set_eee(struct phy_device *phydev,

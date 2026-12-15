@@ -353,7 +353,7 @@
  	cpus_stopped = 1;
  }
  
-@@ -397,6 +405,10 @@ void panic(const char *fmt, ...)
+@@ -398,6 +406,10 @@ void panic(const char *fmt, ...)
  
  	panic_print_sys_info(true);
  
