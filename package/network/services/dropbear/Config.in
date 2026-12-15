@@ -13,23 +13,20 @@ config DROPBEAR_STATIC_BUILD
 
 config DROPBEAR_LEGACY_COMPAT
 	bool "Enable legacy options and features"
-	## TODO: remove "default y" in 2026
-	default y
 	help
 		Enable legacy options to be accessible.
 
 		This enables options which are improve backward compatibility
 		but are also known to have negative security impact.
 
-		Default: enabled.
+		Default: disabled.
 
 config DROPBEAR_SMALL_CODE
 	bool "Small code"
-	default y
 	help
 		Reduces binary size by several KB but makes the symmetrical ciphers and hashes slower (perhaps by 50%).
 
-		Default: enabled.
+		Default: disabled.
 
 config DROPBEAR_DEBUG_TRACE
 	int "Verbose debug log level"
@@ -235,7 +232,7 @@ config DROPBEAR_ZLIB
 		if the CPU is fast enough to handle both compression and encryption
 		at network speed.
 
-		Default: disabled.
+		Default: enabled.
 
 config DROPBEAR_DELAY_HOSTKEY
 	bool "Auto-generate host keys (-R)"
@@ -891,13 +888,13 @@ menu "Encryption options"
 	config DROPBEAR_DEFAULT_RSA_SIZE
 		int "Default RSA key size"
 		range 1024 8192
-		default 2048
+		default 3072
 		depends on DROPBEAR_RSA_SHA1 || DROPBEAR_RSA
 		help
 			Sets the default RSA key size, for example, when auto-generating server keys.
 
-			Possible values: 1024, 2048, 4096, 8192.
-			Default: 2048.
+			Example sizes: 2048, 3072, 4096.
+			Default: 3072.
 
 	config DROPBEAR_ECDSA
 		bool "ECDSA"
@@ -994,6 +991,7 @@ menu "Encryption options"
 
 	config DROPBEAR_ECDH
 		bool "ECDH"
+		default y
 		help
 			This enables the following key exchange algorithm:
 			 * ecdh-sha2-nistp256 - 256-bit elliptic curve
@@ -1002,7 +1000,7 @@ menu "Encryption options"
 
 			ECDH is faster than non-elliptic-curve methods.
 
-			Default: disabled.
+			Default: enabled.
 
 	config DROPBEAR_CURVE25519
 		bool "Curve25519"
@@ -1017,13 +1015,14 @@ menu "Encryption options"
 
 	config DROPBEAR_MLKEM768
 		bool "mlkem768 [POST-QUANTUM]"
+		default y
 		help
 			This enables the following key exchange algorithm:
 			 * mlkem768x25519-sha256
 
 			Post-quantum KEM can avoid harvest-now-decrypt-later style attacks.
 
-			Default: disabled.
+			Default: enabled.
 
 	config DROPBEAR_SNTRUP761
 		bool "sntrup761 [POST-QUANTUM]"
@@ -1047,7 +1046,6 @@ menu "Encryption options"
 
 	config DROPBEAR_ECC_256
 		bool "256-bit curve"
-		default y
 		help
 			This enables the following key exchange algorithm:
 			 * ecdh-sha2-nistp256
@@ -1058,10 +1056,11 @@ menu "Encryption options"
 			Along with FIDO/U2F also enables the following public key algorithm:
 			 * sk-ecdsa-sha2-nistp256@openssh.com
 
-			Default: enabled.
+			Default: disabled.
 
 	config DROPBEAR_ECC_384
 		bool "384-bit curve"
+		default y
 		help
 			This enables the following key exchange algorithm:
 			 * ecdh-sha2-nistp384
@@ -1069,10 +1068,11 @@ menu "Encryption options"
 			This enables the following public key algorithm:
 			 * ecdsa-sha2-nistp384
 
-			Default: disabled.
+			Default: enabled.
 
 	config DROPBEAR_ECC_521
 		bool "521-bit curve"
+		default y
 		help
 			This enables the following key exchange algorithm:
 			 * ecdh-sha2-nistp521
@@ -1080,7 +1080,7 @@ menu "Encryption options"
 			This enables the following public key algorithm:
 			 * ecdsa-sha2-nistp521
 
-			Default: disabled.
+			Default: enabled.
 
 	comment "WARNING! At least one elliptic curve must be enabled."
 		depends on !DROPBEAR_ECC_256 && !DROPBEAR_ECC_384 && !DROPBEAR_ECC_521
