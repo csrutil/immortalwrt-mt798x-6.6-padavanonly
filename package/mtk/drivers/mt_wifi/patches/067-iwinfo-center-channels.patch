@@ -1,0 +1,32 @@
+--- a/mt_wifi/embedded/include/oid.h
++++ b/mt_wifi/embedded/include/oid.h
+@@ -2586,6 +2586,8 @@
+ #endif /*CONFIG_6G_SUPPORT && CONFIG_6G_AFC_SUPPORT && DOT11_HE_AX*/
+ 
+ #define OID_GET_CHANNEL_LIST					0x09C0
++#define OID_GET_CEN_CH1						0x09C0
++#define OID_GET_CEN_CH2						0x09C1
+ 
+ #ifdef ACS_CTCC_SUPPORT
+ #define OID_802_11_GET_ACS_CHANNEL_SCORE                0x2014
+--- a/mt_wifi/embedded/ap/ap_cfg.c
++++ b/mt_wifi/embedded/ap/ap_cfg.c
+@@ -9815,6 +9815,18 @@
+ 		ScanTab = get_scan_tab_by_wdev(pAd, wdev);
+ 	}
+ 
++	/* iwinfo uses a one-byte query; MAP shares 0x09C0 for its channel list. */
++	if ((cmd == OID_GET_CEN_CH1 || cmd == OID_GET_CEN_CH2) &&
++	    wrq->u.data.length == sizeof(UCHAR)) {
++		UCHAR channel;
++
++		if (!wdev)
++			return -ENODEV;
++		channel = cmd == OID_GET_CEN_CH1 ? wlan_operate_get_cen_ch_1(wdev) :
++			wlan_operate_get_cen_ch_2(wdev);
++		return copy_to_user(wrq->u.data.pointer, &channel, sizeof(channel)) ? -EFAULT : 0;
++	}
++
+ 	switch (cmd) {
+ #ifdef CONFIG_MAP_SUPPORT
+ 	case OID_SET_BH_ASSOC_CTRL:

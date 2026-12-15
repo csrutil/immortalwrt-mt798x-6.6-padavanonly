@@ -1,0 +1,84 @@
+--- a/mt_wifi/embedded/common/mlme.c
++++ b/mt_wifi/embedded/common/mlme.c
+@@ -5853,6 +5853,17 @@
+ 		return FALSE;
+ 	}
+ 
++	if (MsgLen < sizeof(FRAME_CONTROL))
++		return FALSE;
++	if (pFrame->Hdr.FC.Type == FC_TYPE_MGMT &&
++	    (pFrame->Hdr.FC.SubType == SUBTYPE_ACTION || pFrame->Hdr.FC.SubType == SUBTYPE_ACTION_NO_ACK)) {
++		UINT offset = pFrame->Hdr.FC.Order ? 4 : 0;
++
++		/* Never dispatch an unsupported-category response as a request. */
++		if (MsgLen < LENGTH_802_11 + offset + 2 || (pFrame->Octet[offset] & 0x80))
++			return FALSE;
++	}
++
+ 	if (MlmeQueueFull(Queue, 0)
+ #ifdef MLME_MULTI_QUEUE_SUPPORT
+ 		&& !pAd->Mlme.MultiQEnable
+@@ -6210,7 +6221,16 @@
+ #endif /* APCLI_SUPPORT */
+ #endif /*CONFIG_AP_SUPPORT*/
+ 
+-	if (Msg != NULL)
++	/* Handlers expect the category immediately after the MAC header. */
++	if (pFrame->Hdr.FC.Type == FC_TYPE_MGMT && pFrame->Hdr.FC.Order &&
++	    (pFrame->Hdr.FC.SubType == SUBTYPE_ACTION || pFrame->Hdr.FC.SubType == SUBTYPE_ACTION_NO_ACK)) {
++		PFRAME_802_11 dst = (PFRAME_802_11)Queue->Entry[Tail].Msg;
++
++		NdisMoveMemory(dst, Msg, LENGTH_802_11);
++		dst->Hdr.FC.Order = 0;
++		NdisMoveMemory(dst->Octet, pFrame->Octet + 4, MsgLen - LENGTH_802_11 - 4);
++		Queue->Entry[Tail].MsgLen -= 4;
++	} else
+ 		NdisMoveMemory(Queue->Entry[Tail].Msg, Msg, MsgLen);
+ 
+ 	NdisReleaseSpinLock(&(Queue->Lock));
+@@ -6687,17 +6707,17 @@
+ 		*Machine = ACTION_STATE_MACHINE;
+ #ifdef DOT11R_FT_SUPPORT
+ 
+-		if ((pFrame->Octet[0] & 0x7F) == FT_CATEGORY_BSS_TRANSITION) {
++		if (pFrame->Octet[pFrame->Hdr.FC.Order ? 4 : 0] == FT_CATEGORY_BSS_TRANSITION) {
+ 			*Machine = FT_OTD_ACT_STATE_MACHINE;
+ 			*MsgType = FT_OTD_MT2_PEER_EVEN;
+ 		} else
+ #endif /* DOT11R_FT_SUPPORT */
+ 
+ 			/*  Sometimes Sta will return with category bytes with MSB = 1, if they receive catogory out of their support*/
+-			if ((pFrame->Octet[0] & 0x7F) > MAX_PEER_CATE_MSG)
++			if (pFrame->Octet[pFrame->Hdr.FC.Order ? 4 : 0] > MAX_PEER_CATE_MSG)
+ 				*MsgType = MT2_ACT_INVALID;
+ 			else
+-				*MsgType = (pFrame->Octet[0] & 0x7F);
++				*MsgType = pFrame->Octet[pFrame->Hdr.FC.Order ? 4 : 0];
+ 
+ 		break;
+ 
+--- a/mt_wifi/embedded/security/pmf.c
++++ b/mt_wifi/embedded/security/pmf.c
+@@ -902,6 +902,7 @@
+ 	case SUBTYPE_DEAUTH:
+ 		break;
+ 
++	case SUBTYPE_ACTION_NO_ACK:
+ 	case SUBTYPE_ACTION: {
+ 		if  ((IsRx == FALSE)
+ 			 || (IsRx && (pHdr->FC.Wep == 0))) {
+--- a/mt_wifi/embedded/sta/sta.c
++++ b/mt_wifi/embedded/sta/sta.c
+@@ -1454,10 +1454,10 @@
+ 			*Machine = ACTION_STATE_MACHINE;
+ 
+ 			/*  Sometimes Sta will return with category bytes with MSB = 1, if they receive catogory out of their support */
+-			if ((pFrame->Octet[0] & 0x7F) > MAX_PEER_CATE_MSG)
++			if (pFrame->Octet[pFrame->Hdr.FC.Order ? 4 : 0] > MAX_PEER_CATE_MSG)
+ 				*MsgType = MT2_ACT_INVALID;
+ 			else
+-				*MsgType = (pFrame->Octet[0] & 0x7F);
++				*MsgType = pFrame->Octet[pFrame->Hdr.FC.Order ? 4 : 0];
+ 
+ 			break;
+ 

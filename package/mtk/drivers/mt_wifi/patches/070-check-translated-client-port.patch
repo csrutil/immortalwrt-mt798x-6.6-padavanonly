@@ -1,0 +1,49 @@
+--- a/mt_wifi/embedded/common/cmm_data.c
++++ b/mt_wifi/embedded/common/cmm_data.c
+@@ -6763,25 +6763,16 @@
+ 
+ VOID rx_802_3_data_frm_announce(RTMP_ADAPTER *pAd, MAC_TABLE_ENTRY *pEntry, RX_BLK *pRxBlk, struct wifi_dev *wdev)
+ {
+-	BOOLEAN eth_frame = FALSE;
+-	UCHAR *pData = pRxBlk->pData;
+-	UINT data_len = pRxBlk->DataSize;
+-	UCHAR wdev_idx = wdev->wdev_idx;
+ 	FRAME_CONTROL *FC = (FRAME_CONTROL *)pRxBlk->FC;
+ 
+-	if (pEntry && pEntry->Sst == SST_ASSOC) {
+-		struct tx_rx_ctl *tr_ctl = &pAd->tr_ctl;
+-		STA_TR_ENTRY *tr_entry;
+-
+-		/*
+-		 * Header translation reconstructs Addr2 as the frame source, so the old
+-		 * code used it to look up the source STA. That hash lookup can miss and
+-		 * duplicates the RX-WCID lookup. pEntry is already the peer selected for
+-		 * this RX WCID, so use it to keep port security bound to the RX peer.
+-		 */
+-		tr_entry = &tr_ctl->tr_entry[pEntry->wcid];
+-		if ((tr_entry->PortSecured != WPA_802_1X_PORT_SECURED) &&
+-			!RTMPCheckWPAframe(pAd, pEntry, pData, data_len, wdev_idx, eth_frame)) {
++	/* The translated frame has an Ethernet header, not LLC/SNAP. */
++	if (pEntry && (IS_ENTRY_CLIENT(pEntry) || pEntry->Sst == SST_ASSOC)) {
++		STA_TR_ENTRY *peer = &pAd->tr_ctl.tr_entry[pEntry->wcid];
++
++		if (pEntry->Sst != SST_ASSOC ||
++		    (peer->PortSecured != WPA_802_1X_PORT_SECURED &&
++		     (pRxBlk->DataSize < LENGTH_802_3 + LENGTH_EAPOL_H ||
++		      !NdisEqualMemory(pRxBlk->pData + LENGTH_802_3_NO_TYPE, EAPOL, LENGTH_802_3_TYPE)))) {
+ 			RELEASE_NDIS_PACKET(pAd, pRxBlk->pRxPacket, NDIS_STATUS_FAILURE);
+ 			return;
+ 		}
+--- a/mt_wifi/embedded/ap/ap_data.c
++++ b/mt_wifi/embedded/ap/ap_data.c
+@@ -3677,7 +3677,9 @@
+ 		if (pEntry && !MAC_ADDR_EQUAL(pEntry->Addr, pRxBlk->Addr2))
+ 			return FALSE;
+ 
+-		if (pEntry && IS_ENTRY_CLIENT(pEntry) && pEntry->Sst != SST_ASSOC)
++		if (pEntry && IS_ENTRY_CLIENT(pEntry) &&
++		    (pEntry->Sst != SST_ASSOC ||
++		     pAd->tr_ctl.tr_entry[pEntry->wcid].PortSecured != WPA_802_1X_PORT_SECURED))
+ 			return FALSE;
+ #ifdef CLIENT_WDS
+ 

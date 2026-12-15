@@ -1,0 +1,68 @@
+--- a/mt_wifi/embedded/fsm/ap_mgmt_auth.c
++++ b/mt_wifi/embedded/fsm/ap_mgmt_auth.c
+@@ -620,6 +620,9 @@
+ 
+ 
+ 	pEntry = MacTableLookup(pAd, pAuth_info->addr2);
++	/* An authentication request on another BSS cannot move a live client. */
++	if (pEntry && IS_ENTRY_CLIENT(pEntry) && pEntry->Sst == SST_ASSOC && pEntry->wdev != wdev)
++		goto auth_failure;
+ 
+ #ifdef DOT11W_PMF_SUPPORT
+ 	if (pEntry && IS_ENTRY_CLIENT(pEntry) && pEntry->SecConfig.PmfCfg.UsePMFConnect &&
+@@ -652,7 +655,7 @@
+ #ifdef DOT11_HE_AX
+ #ifdef WIFI_TWT_SUPPORT
+ 	/* Check and remove TWT agrt to FW for unexpectedly leaved STA before. */
+-	if (pEntry)
++	if (pEntry && pEntry->Sst != SST_ASSOC)
+ 		twt_resource_release_at_link_down(pAd, pEntry->wcid);
+ #endif /* WIFI_TWT_SUPPORT */
+ #endif /* DOT11_HE_AX */
+@@ -664,7 +667,7 @@
+ 			pEntry = WtblTdd_InactiveList_Lookup(pAd, pAuth_info->addr2);
+ 
+ 		/* Force Delete the Entry ether in Active or Ext In-Act Table */
+-		if (pEntry) {
++		if (pEntry && pEntry->Sst != SST_ASSOC) {
+ 			MacTableDeleteEntry(pAd, pEntry->wcid, pAuth_info->addr2);
+ 			pEntry = NULL;
+ 		}
+@@ -674,7 +677,7 @@
+ #ifdef SW_CONNECT_SUPPORT
+ 	if (IS_SW_STA_ENABLED(pAd)) {
+ 		/* Force Delete the Entry if found , to make sure dummy obj ref cnt symatric , ex : abnormal disconnect STA */
+-		if (pEntry) {
++		if (pEntry && pEntry->Sst != SST_ASSOC) {
+ 			MacTableDeleteEntry(pAd, pEntry->wcid, pAuth_info->addr2);
+ 			pEntry = NULL;
+ 		}
+@@ -794,8 +797,7 @@
+ 				REASON_DECLINED);
+ #endif
+ 
+-			/* If this STA exists, delete it. */
+-			if (pEntry)
++			if (pEntry && pEntry->Sst != SST_ASSOC)
+ 				MacTableDeleteEntry(pAd, pEntry->wcid, pEntry->Addr);
+ 
+ 			RTMPSendWirelessEvent(pAd, IW_MAC_FILTER_LIST_EVENT_FLAG, pAuth_info->addr2, wdev->wdev_idx, 0);
+@@ -1400,8 +1402,7 @@
+ 				pAuth_info->addr2,
+ 				REASON_AKMP_NOT_VALID);
+ #endif
+-			/* If this STA exists, delete it. */
+-			if (pEntry)
++			if (pEntry && pEntry->Sst != SST_ASSOC)
+ 				MacTableDeleteEntry(pAd, pEntry->wcid, pEntry->Addr);
+ 
+ 			MTWF_DBG(pAd, DBG_CAT_AP, DBG_SUBCAT_ALL, DBG_LVL_WARN, "AUTH -Wrong algorithm Alg=%d, Seq=%d\n",
+@@ -1468,6 +1469,8 @@
+ 	pEntry = &pAd->MacTab.Content[Elem->Wcid];
+ 
+ 	if (pEntry && IS_ENTRY_CLIENT(pEntry)) {
++		if (pEntry->Sst == SST_ASSOC)
++			goto error;
+ #ifdef DOT11W_PMF_SUPPORT
+ 		if (pEntry->SecConfig.PmfCfg.UsePMFConnect &&
+ 		    pAd->tr_ctl.tr_entry[pEntry->wcid].PortSecured == WPA_802_1X_PORT_SECURED)
