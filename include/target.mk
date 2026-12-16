@@ -65,8 +65,6 @@ DEFAULT_PACKAGES.tweak:=\
 	block-mount \
 	kmod-nf-nathelper \
 	kmod-nf-nathelper-extra \
-	luci \
-	lua luci-lib-base \
 	ip-full htop iperf3 stress-ng coremark ethtool tcpdump mtr lsof jq tmux \
 	wireguard-tools kmod-tun kmod-macvlan kmod-veth
 
