@@ -42,17 +42,5 @@ git-src
 
 # For personal use
 .config-*
-ref
-*.patch
-/package/*
-
-# Keep mt_wifi driver patches visible without exposing other local packages.
-!/package/mtk/
-/package/mtk/*
-!/package/mtk/drivers/
-/package/mtk/drivers/*
-!/package/mtk/drivers/mt_wifi/
-/package/mtk/drivers/mt_wifi/*
-!/package/mtk/drivers/mt_wifi/DRIVER.md
-!/package/mtk/drivers/mt_wifi/patches/
-!/package/mtk/drivers/mt_wifi/patches/*.patch
+reference/
+/package/private/
